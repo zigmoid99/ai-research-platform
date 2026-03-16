@@ -67,5 +67,5 @@ class TestGraphStructure:
         graph = build_pipeline_graph()
         # LangGraph stores nodes in the builder
         node_names = set(graph.nodes.keys())
-        expected = {"source_scout", "fact_checker", "analysis", "report_writer", "finalize"}
+        expected = {"source_scout", "fact_checker", "deduplicator", "analysis", "report_writer", "finalize"}
         assert expected.issubset(node_names), f"Missing nodes: {expected - node_names}"

@@ -6,11 +6,11 @@ of agent nodes, edges (including conditional routing), and manages the
 stateful execution pipeline with checkpointing.
 
 Architecture:
-    source_scout → fact_checker → [quant_analyst, case_study, risk_analyst] → report_writer
+    source_scout → fact_checker → deduplicator → [quant_analyst, case_study, risk_analyst, trend_synthesizer] → report_writer
 
-The quant_analyst, case_study_extractor, and risk_analyst run in PARALLEL
-after fact-checking, since they're independent of each other. This is
-a key advantage of graph-based orchestration over sequential chains.
+The quant_analyst, case_study_extractor, risk_analyst, and trend_synthesizer
+run in PARALLEL after deduplication, since they're independent of each other.
+This is a key advantage of graph-based orchestration over sequential chains.
 
 Learning Notes:
 - LangGraph represents workflows as directed graphs with typed state
@@ -28,9 +28,11 @@ from langgraph.checkpoint.memory import MemorySaver
 from src.models.state import PipelineState, create_initial_state
 from src.agents.source_scout import source_scout_node
 from src.agents.fact_checker import fact_check_node
+from src.agents.deduplicator import deduplication_node
 from src.agents.quant_analyst import quant_analysis_node
 from src.agents.case_study_extractor import case_study_node
 from src.agents.risk_analyst import risk_analysis_node
+from src.agents.trend_synthesizer import trend_synthesis_node
 from src.agents.report_writer import report_writer_node
 
 logger = structlog.get_logger()
@@ -100,30 +102,44 @@ def should_proceed_to_report(state: PipelineState) -> str:
 
 async def analysis_fan_out(state: PipelineState) -> dict:
     """
-    Fan-out node: Run quant analyst, case study extractor, and risk analyst
-    in parallel and merge their results.
+    Fan-out node: Run quant analyst, case study extractor, risk analyst,
+    and trend synthesizer — then merge their results.
     
     In LangGraph, true parallel execution would use a Send() API or separate
     branches. For the MVP, we run them sequentially but structure them as
     independent operations that could be parallelized.
+    
+    The trend synthesizer runs last in this batch because it benefits from
+    seeing the quant and case study results when comparing to history.
     """
     logger.info("analysis_fan_out_start", vertical=state["vertical"])
 
-    # Run all three analysis agents
+    # Run analysis agents (independent of each other)
     quant_result = await quant_analysis_node(state)
     case_result = await case_study_node(state)
     risk_result = await risk_analysis_node(state)
 
-    # Merge results
+    # Build intermediate state for trend synthesizer (it reads current metrics)
+    intermediate_state = {
+        **state,
+        "quantitative_data": quant_result.get("quantitative_data", {}),
+        "case_studies": case_result.get("case_studies", []),
+        "risks": risk_result.get("risks", []),
+    }
+    trend_result = await trend_synthesis_node(intermediate_state)
+
+    # Merge all results
     merged = {
         "quantitative_data": quant_result.get("quantitative_data", {}),
         "case_studies": case_result.get("case_studies", []),
         "risks": risk_result.get("risks", []),
+        "trend_analysis": trend_result.get("trend_analysis", {}),
         "status": "analysis_complete",
         "execution_log": (
             quant_result.get("execution_log", [])
             + case_result.get("execution_log", [])
             + risk_result.get("execution_log", [])
+            + trend_result.get("execution_log", [])
         ),
     }
 
@@ -132,6 +148,7 @@ async def analysis_fan_out(state: PipelineState) -> dict:
         quant_result.get("errors", [])
         + case_result.get("errors", [])
         + risk_result.get("errors", [])
+        + trend_result.get("errors", [])
     )
     if errors:
         merged["errors"] = errors
@@ -141,6 +158,7 @@ async def analysis_fan_out(state: PipelineState) -> dict:
         metrics=len(merged["quantitative_data"].get("metrics", [])),
         case_studies=len(merged["case_studies"]),
         risks=len(merged["risks"]),
+        trends=len(merged["trend_analysis"].get("trends", [])),
     )
 
     return merged
@@ -170,7 +188,9 @@ def build_pipeline_graph() -> StateGraph:
               |
         [fact_checker]
               |
-        [analysis_fan_out]  (quant + case_study + risk in sequence)
+        [deduplicator]   ← NEW: vector similarity dedup
+              |
+        [analysis_fan_out]  (quant + case_study + risk + trend in sequence)
               |
         (conditional: enough data?)
               |
@@ -186,6 +206,7 @@ def build_pipeline_graph() -> StateGraph:
     # Add nodes
     graph.add_node("source_scout", source_scout_node)
     graph.add_node("fact_checker", fact_check_node)
+    graph.add_node("deduplicator", deduplication_node)
     graph.add_node("analysis", analysis_fan_out)
     graph.add_node("report_writer", report_writer_node)
     graph.add_node("finalize", finalize_node)
@@ -203,7 +224,9 @@ def build_pipeline_graph() -> StateGraph:
         },
     )
 
-    graph.add_edge("fact_checker", "analysis")
+    # fact_checker → deduplicator → analysis
+    graph.add_edge("fact_checker", "deduplicator")
+    graph.add_edge("deduplicator", "analysis")
 
     graph.add_conditional_edges(
         "analysis",
