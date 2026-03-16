@@ -1,0 +1,85 @@
+# Pharmaceutical Vertical — Source Registry v1.0
+# Last updated: 2026-03-16
+# Review cadence: Quarterly
+
+vertical: pharma
+description: "AI adoption intelligence for pharmaceutical and biotech industry"
+
+focus_areas:
+  - Drug discovery and molecular design
+  - Clinical trial optimization
+  - Pharmacovigilance and adverse event detection
+  - Manufacturing process optimization
+  - Precision medicine and biomarkers
+  - Regulatory submission automation
+
+sources:
+  government_regulatory:
+    - domain: fda.gov
+      name: "FDA"
+      url: "https://www.fda.gov/science-research/science-and-research-special-topics/artificial-intelligence-and-machine-learning-aiml-drug-development"
+      type: web
+      credibility_base: 0.95
+
+    - domain: clinicaltrials.gov
+      name: "ClinicalTrials.gov"
+      url: "https://clinicaltrials.gov/"
+      type: api
+      api_endpoint: "https://clinicaltrials.gov/api/v2/studies"
+      credibility_base: 0.93
+
+  academic_research:
+    - domain: pubmed.ncbi.nlm.nih.gov
+      name: "PubMed"
+      url: "https://pubmed.ncbi.nlm.nih.gov/"
+      type: api
+      api_endpoint: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/"
+      credibility_base: 0.92
+      notes: "NCBI E-utilities API for biomedical literature"
+
+    - domain: nature.com
+      name: "Nature Biotechnology"
+      url: "https://www.nature.com/nbt/"
+      type: web
+      credibility_base: 0.94
+
+    - domain: arxiv.org
+      name: "arXiv Computational Biology"
+      url: "https://arxiv.org/list/q-bio/recent"
+      type: api
+      api_endpoint: "http://export.arxiv.org/api/query"
+      credibility_base: 0.87
+
+  industry_associations:
+    - domain: phrma.org
+      name: "PhRMA"
+      url: "https://phrma.org/policy-issues/innovation"
+      type: web
+      credibility_base: 0.82
+
+  reputable_journalism:
+    - domain: statnews.com
+      name: "STAT News"
+      url: "https://www.statnews.com/category/artificial-intelligence/"
+      type: web
+      credibility_base: 0.85
+
+    - domain: fiercepharma.com
+      name: "Fierce Pharma"
+      url: "https://www.fiercepharma.com/"
+      type: web
+      credibility_base: 0.80
+
+    - domain: endpts.com
+      name: "Endpoints News"
+      url: "https://endpts.com/"
+      type: web
+      credibility_base: 0.80
+
+  search_queries:
+    - "AI drug discovery 2026 results"
+    - "artificial intelligence pharmaceutical clinical trials"
+    - "machine learning drug development case study"
+    - "AI pharmacovigilance adverse events"
+    - "deep learning protein structure drug design"
+    - "FDA AI medical device approval"

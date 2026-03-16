@@ -1,0 +1,84 @@
+# Defense Vertical — Source Registry v1.0
+# Last updated: 2026-03-16
+# Review cadence: Quarterly
+
+vertical: defense
+description: "AI adoption intelligence for defense and national security"
+
+focus_areas:
+  - Autonomous systems and drones
+  - Intelligence analysis and surveillance
+  - Cybersecurity and information warfare
+  - Logistics and supply chain optimization
+  - Command and control systems
+  - AI ethics in military applications
+
+sources:
+  government_regulatory:
+    - domain: darpa.mil
+      name: "DARPA"
+      url: "https://www.darpa.mil/research/programs"
+      type: web
+      credibility_base: 0.95
+      notes: "Primary US defense research agency"
+
+    - domain: defense.gov
+      name: "Department of Defense"
+      url: "https://www.defense.gov/News/"
+      type: web
+      credibility_base: 0.95
+
+    - domain: gao.gov
+      name: "Government Accountability Office"
+      url: "https://www.gao.gov/topics/science-and-technology"
+      type: web
+      credibility_base: 0.94
+      notes: "Audit reports on defense AI programs"
+
+    - domain: crs.gov
+      name: "Congressional Research Service"
+      url: "https://crsreports.congress.gov/search"
+      type: web
+      credibility_base: 0.93
+
+  research_institutions:
+    - domain: rand.org
+      name: "RAND Corporation"
+      url: "https://www.rand.org/topics/artificial-intelligence.html"
+      type: web
+      credibility_base: 0.90
+      notes: "Federally funded research and development center"
+
+    - domain: csis.org
+      name: "Center for Strategic and International Studies"
+      url: "https://www.csis.org/topics/technology/artificial-intelligence"
+      type: web
+      credibility_base: 0.88
+
+  reputable_journalism:
+    - domain: c4isrnet.com
+      name: "C4ISRNET"
+      url: "https://www.c4isrnet.com/artificial-intelligence/"
+      type: web
+      credibility_base: 0.83
+      notes: "Defense technology news"
+
+    - domain: defenseone.com
+      name: "Defense One"
+      url: "https://www.defenseone.com/topic/artificial-intelligence/"
+      type: web
+      credibility_base: 0.82
+
+    - domain: breakingdefense.com
+      name: "Breaking Defense"
+      url: "https://breakingdefense.com/tag/artificial-intelligence/"
+      type: web
+      credibility_base: 0.80
+
+  search_queries:
+    - "AI defense military deployment 2026"
+    - "autonomous weapons systems artificial intelligence"
+    - "DARPA AI program results"
+    - "Pentagon artificial intelligence strategy"
+    - "defense AI case study deployment"
+    - "military machine learning logistics"

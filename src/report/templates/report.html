@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ title }}</title>
+    <style>
+        @page {
+            size: letter;
+            margin: 1in;
+            @top-center {
+                content: "AI Industry Intelligence — {{ vertical }} — {{ week_id }}";
+                font-size: 9pt;
+                color: #666;
+            }
+            @bottom-center {
+                content: "Page " counter(page) " of " counter(pages);
+                font-size: 9pt;
+                color: #666;
+            }
+            @bottom-right {
+                content: "CONFIDENTIAL";
+                font-size: 8pt;
+                color: #999;
+            }
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-size: 11pt;
+            line-height: 1.6;
+            color: #1a1a1a;
+            max-width: 100%;
+        }
+
+        h1 {
+            font-size: 22pt;
+            color: #0d1b2a;
+            border-bottom: 3px solid #1b4965;
+            padding-bottom: 8px;
+            margin-top: 36pt;
+            page-break-before: auto;
+        }
+
+        h1:first-of-type {
+            font-size: 26pt;
+            text-align: center;
+            border-bottom: none;
+            margin-top: 72pt;
+            margin-bottom: 36pt;
+            page-break-before: avoid;
+        }
+
+        h2 {
+            font-size: 16pt;
+            color: #1b4965;
+            border-bottom: 1px solid #bee9e8;
+            padding-bottom: 4px;
+            margin-top: 24pt;
+        }
+
+        h3 {
+            font-size: 13pt;
+            color: #415a77;
+            margin-top: 16pt;
+        }
+
+        p {
+            text-align: justify;
+            margin-bottom: 8pt;
+        }
+
+        ul, ol {
+            margin-bottom: 12pt;
+            padding-left: 24pt;
+        }
+
+        li {
+            margin-bottom: 4pt;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16pt 0;
+            font-size: 10pt;
+        }
+
+        th {
+            background-color: #1b4965;
+            color: white;
+            padding: 8px 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 6px 12px;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+
+        blockquote {
+            border-left: 4px solid #1b4965;
+            padding: 8px 16px;
+            margin: 16pt 0;
+            background-color: #f0f7ff;
+            font-style: italic;
+        }
+
+        code {
+            background-color: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 10pt;
+        }
+
+        .citation {
+            color: #1b4965;
+            font-weight: 600;
+        }
+
+        strong {
+            color: #0d1b2a;
+        }
+
+        /* Force page breaks before major sections */
+        h2:nth-of-type(n+3) {
+            page-break-before: auto;
+        }
+    </style>
+</head>
+<body>
+    {{ body }}
+</body>
+</html>

@@ -1,0 +1,96 @@
+# Finance Vertical — Source Registry v1.0
+# Last updated: 2026-03-16
+# Review cadence: Quarterly
+
+vertical: finance
+description: "AI adoption intelligence for the financial services industry"
+
+focus_areas:
+  - Banking and lending AI
+  - Algorithmic trading and portfolio management
+  - Regulatory compliance and RegTech
+  - Fraud detection and AML
+  - Insurance underwriting AI
+  - Payment processing and fintech
+
+sources:
+  government_regulatory:
+    - domain: sec.gov
+      name: "SEC EDGAR"
+      url: "https://efts.sec.gov/LATEST/search-index?q=%22artificial+intelligence%22&dateRange=custom&startdt=2026-01-01"
+      type: api
+      api_endpoint: "https://efts.sec.gov/LATEST/search-index"
+      credibility_base: 0.95
+      notes: "JSON API for full-text search of SEC filings"
+
+    - domain: finra.org
+      name: "FINRA"
+      url: "https://www.finra.org/rules-guidance/key-topics/artificial-intelligence"
+      type: web
+      credibility_base: 0.92
+      notes: "Regulatory guidance on AI in securities"
+
+    - domain: federalreserve.gov
+      name: "Federal Reserve Research"
+      url: "https://www.federalreserve.gov/econres.htm"
+      type: web
+      credibility_base: 0.95
+      notes: "Economic research papers, speeches on AI in banking"
+
+    - domain: bis.org
+      name: "Bank for International Settlements"
+      url: "https://www.bis.org/topic/fintech.htm"
+      type: web
+      credibility_base: 0.93
+      notes: "Global standards body for banking, fintech research"
+
+  industry_associations:
+    - domain: mckinsey.com
+      name: "McKinsey Financial Services"
+      url: "https://www.mckinsey.com/industries/financial-services/our-insights"
+      type: web
+      credibility_base: 0.85
+      notes: "Strategy consulting research on AI in finance"
+
+    - domain: accenture.com
+      name: "Accenture Banking"
+      url: "https://www.accenture.com/us-en/industries/banking"
+      type: web
+      credibility_base: 0.82
+
+  academic_research:
+    - domain: arxiv.org
+      name: "arXiv Finance + AI"
+      url: "https://arxiv.org/search/?query=artificial+intelligence+finance&searchtype=all"
+      type: api
+      api_endpoint: "http://export.arxiv.org/api/query"
+      credibility_base: 0.88
+      notes: "Preprints — high recency, moderate peer review"
+
+  reputable_journalism:
+    - domain: bloomberg.com
+      name: "Bloomberg"
+      url: "https://www.bloomberg.com/technology"
+      type: web
+      credibility_base: 0.85
+
+    - domain: ft.com
+      name: "Financial Times"
+      url: "https://www.ft.com/artificial-intelligence"
+      type: web
+      credibility_base: 0.87
+
+    - domain: reuters.com
+      name: "Reuters"
+      url: "https://www.reuters.com/technology/artificial-intelligence/"
+      type: web
+      credibility_base: 0.87
+
+  search_queries:
+    # Used by the Source Scout to discover additional sources via web search
+    - "AI adoption financial services 2026"
+    - "artificial intelligence banking deployment case study"
+    - "LLM use cases finance compliance"
+    - "AI fraud detection banking results"
+    - "regulatory technology AI finance"
+    - "machine learning trading portfolio management"

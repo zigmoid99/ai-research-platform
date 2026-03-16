@@ -1,0 +1,37 @@
+# AI Research Platform — MVP Docker Compose
+# Simplified stack: app + ChromaDB (local) + SQLite (local)
+# Production adds: Qdrant, PostgreSQL, Airflow, vLLM
+
+version: '3.8'
+
+services:
+  app:
+    build: .
+    container_name: ai-research-platform
+    env_file: .env
+    volumes:
+      - ./output:/app/output
+      - ./data:/app/data
+    # Run a specific vertical:
+    # docker compose run app python -m src.cli run --vertical finance
+    command: ["python", "-m", "src.cli", "list-verticals"]
+
+  # Production additions (uncomment when ready):
+  
+  # qdrant:
+  #   image: qdrant/qdrant:v1.11.0
+  #   ports:
+  #     - "6333:6333"
+  #   volumes:
+  #     - ./data/qdrant_storage:/qdrant/storage
+
+  # postgres:
+  #   image: postgres:16
+  #   environment:
+  #     POSTGRES_DB: ai_research
+  #     POSTGRES_USER: admin
+  #     POSTGRES_PASSWORD: ${DB_PASSWORD}
+  #   volumes:
+  #     - ./data/postgres_data:/var/lib/postgresql/data
+  #   ports:
+  #     - "5432:5432"

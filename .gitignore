@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Environment
+.env
+.venv/
+venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# Data (local only — not committed)
+data/chromadb/
+data/platform.db
+data/*.db
+
+# Generated reports (optional — may want to commit samples)
+output/*.pdf
+output/*.html
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
