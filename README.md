@@ -114,8 +114,12 @@ ai-research-platform/
 │   │   ├── quant_analyst.py      # Metric extraction
 │   │   ├── case_study_extractor.py  # Case study parsing
 │   │   ├── risk_analyst.py       # Risk flagging
-│   │   └── report_writer.py      # Report assembly
-│   ├── config/          # Settings and source registries
+│   │   ├── report_writer.py      # Report assembly
+│   │   ├── deduplicator.py      # Vector similarity dedup
+│   │   └── trend_synthesizer.py # Week-over-week trend analysis
+│   ├── config/          # Settings, source registries, prompt registry
+│   ├── eval/            # Evaluation framework (metrics + runner)
+│   ├── guardrails/      # Input/output validation for LLM calls
 │   ├── llm/             # LLM abstraction layer (LiteLLM)
 │   ├── models/          # State schema and Pydantic models
 │   ├── report/          # PDF rendering templates
@@ -132,6 +136,7 @@ ai-research-platform/
 The `/book` directory contains a step-by-step guide documenting how this platform was designed, architected, and built. It serves as both learning material and a portfolio piece demonstrating AI engineering leadership.
 
 **Chapters:**
+0. Preface: Building Multi-Agent AI Systems
 1. Architecture & Design Decisions
 2. LangGraph Orchestration Deep-Dive
 3. Building Data Sourcing Agents
@@ -141,12 +146,19 @@ The `/book` directory contains a step-by-step guide documenting how this platfor
 7. Testing Multi-Agent Systems
 8. Deployment & Operations
 9. Scaling to Production
+10. Advanced Multi-Agent Patterns (Guardrails, HITL, Evals)
+
+See [book/README.md](book/README.md) for the full table of contents and reading guide.
 
 ## Roadmap
 
 - [x] Core pipeline with 3 verticals (Finance, Defense, Pharma)
-- [ ] Deduplication Agent (vector similarity)
-- [ ] Trend Synthesizer Agent (week-over-week deltas)
+- [x] Deduplication Agent (vector similarity against historical content)
+- [x] Trend Synthesizer Agent (week-over-week deltas with lookback)
+- [x] Guardrails module (input/output validation for LLM calls)
+- [x] Evaluation framework (automated quality scoring)
+- [x] Prompt Registry (versioned, YAML-based prompt management)
+- [x] Complete 11-chapter technical book
 - [ ] Streamlit dashboard for interactive reports
 - [ ] All 9 verticals (Education, Retail, Entertainment, Hotel, Legal, Medical)
 - [ ] Apache Airflow weekly scheduling
