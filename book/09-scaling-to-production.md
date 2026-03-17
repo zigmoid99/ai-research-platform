@@ -2,28 +2,61 @@
 
 You have a working system. The pipeline runs, agents fire in sequence, reports land in `output/`. Docker Compose starts the whole thing with one command. Tests pass. Chapter 8 got it deployed and observable.
 
-Now someone asks: *Can we run this for all three verticals every week, automatically, for fifty analysts, with an audit trail the compliance team can inspect?*
+The question is: what breaks next?
 
-That's the production gap. This chapter is the map across it.
+Not "what's theoretically wrong with the MVP" — what actually fails, in what order, as you move from a single vertical running manually to three verticals running automatically, to ten analysts using the platform, to fifty. The answer determines your upgrade sequence. This chapter structures the production path around that sequence.
 
 > **Blueprint vs. MVP:** The full blueprint is a 38-page production spec. The MVP demonstrates every architectural pattern at a scale that proves feasibility. The gap is operational maturity, not design.
 
-The good news: the MVP was built with production in mind. The database uses parameterized SQL. The LLM layer already uses LiteLLM — the abstraction that makes model swaps a one-line config change. The source registry is data-driven YAML. You're not rewriting anything. You're graduating each component to a production-grade equivalent.
-
 ---
 
-## The MVP-to-Production Gap
+## What Breaks First: The Scaling Sequence
 
-"Works on my machine" is a real category. The MVP is designed for a single operator running pipelines manually. Production means:
+Here's what production experience tells you: things break in a predictable order as load increases. Knowing this sequence is more useful than knowing every possible failure mode.
 
-- **Reliability**: The system runs on schedule even when you're asleep. Failures are isolated, retried, and reported — not silently dropped.
-- **Cost control**: At scale, untracked LLM calls become a budget problem. A single careless prompt loop can generate $500 in API charges.
-- **Latency guarantees**: A pipeline that takes 45 minutes is fine for a weekly report. A pipeline that sometimes takes 3 hours because an LLM endpoint was slow is not.
-- **Security**: API keys in `.env` files are fine for local development. In production, they belong in a secrets manager with rotation policies and access logs.
-- **Compliance**: The defense and pharma verticals touch data that has regulatory implications. You need audit trails, data classification, and the ability to answer "who ran what, when, and what did it produce?"
-- **Multi-operator**: When more than one person runs pipelines, you need namespaced outputs, per-user cost attribution, and conflict-free state management.
+### At 3 verticals running simultaneously
 
-None of these require fundamental redesign. They require deliberate upgrades to each layer of the stack.
+The first thing that breaks is **SQLite**. It uses a file-level write lock. When two workers try to log pipeline run results at the same moment, one blocks — or if the timing is exactly wrong, the database file corrupts. This is the highest-priority fix before you run more than one pipeline at a time.
+
+The second thing that breaks is **secrets exposure**. You're about to share this with someone else, or deploy it to a server you don't own exclusively. API keys in `.env` files get checked into repos by accident or copied to the wrong machine. Do this before you share access with anyone.
+
+**What to do at this stage:**
+1. Migrate SQLite → PostgreSQL (see the [Database section](#database-sqlite--postgresql) below)
+2. Move secrets to AWS Secrets Manager or Vault (see [Security section](#security-secrets-management))
+
+### At 10 analysts using the platform
+
+At this stage, the first thing that breaks is **cost visibility**. Someone runs a bad prompt loop, or the fact-checker gets into a retry spiral, and you wake up to a $400 API invoice. You have no way to know which pipeline run caused it, or which agent called which model how many times.
+
+The second thing that breaks is **concurrent ChromaDB access**. ChromaDB in embedded mode can't be accessed from multiple containers simultaneously. Reports from different verticals running in parallel will produce lock errors or silently inconsistent results.
+
+**What to do at this stage:**
+3. Deploy LiteLLM proxy (per-vertical API keys, spend caps, request logging)
+4. Migrate ChromaDB → Qdrant (networked, concurrent, persistent)
+
+### At 50 analysts, multiple verticals, compliance requirements
+
+At this scale, the single-process LangGraph pipeline becomes the bottleneck. A 45-minute run that crashes after 40 minutes wastes all 40 minutes. The pipeline needs durable execution: checkpoint every node, restart from the last checkpoint, not from scratch.
+
+You also need workflow orchestration at this scale: a scheduler that retries failed runs, sends alerts, and provides a management interface for run history.
+
+**What to do at this stage:**
+5. Migrate to LangGraph Cloud or Temporal for durable workflow execution
+6. Add Airflow or Prefect for scheduling, monitoring, and alerting
+
+### The upgrade sequence, in order:
+
+```
+Priority  Component                Trigger to upgrade
+────────  ─────────────────────    ──────────────────────────────────────
+1         Secrets management       Before sharing access with anyone
+2         PostgreSQL               Before running 2+ verticals in parallel
+3         LiteLLM proxy            Before inviting a second user
+4         Qdrant                   Before 5+ concurrent pipeline runs
+5         Workflow orchestration   Before 50+ weekly runs / compliance needs
+```
+
+The current MVP stack and its production replacements:
 
 ```
 MVP Stack                     Production Stack
@@ -38,13 +71,7 @@ Docker Compose          →     Kubernetes / ECS / Fly.io
 structlog stdout        →     Prometheus + Grafana + LangSmith
 ```
 
-You don't need to upgrade everything at once. The sequence that delivers the most value first:
-
-1. Secrets management (security — do this before sharing with anyone)
-2. PostgreSQL (operational stability — SQLite has hard limits)
-3. LiteLLM proxy (cost control — visibility into spend)
-4. Qdrant (vector store persistence)
-5. Workflow orchestration (reliability at scale)
+You don't need to upgrade everything at once. The rest of this chapter covers each upgrade in the order it matters.
 
 ---
 

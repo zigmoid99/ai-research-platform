@@ -1,8 +1,21 @@
 # Chapter 5: Analysis & Synthesis Tier
 
-By the time data reaches the analysis tier, it has been collected, relevance-scored, fact-checked, and filtered for novelty. The analysis tier's job is to extract four distinct types of structured output from this validated source set: quantitative metrics, company case studies, risk flags, and trend deltas.
+The central design decision in the analysis tier is the same decision that defines the whole multi-agent approach: **decompose by output type, not by source**. A single "analysis" prompt handed all validated sources would be simpler to build, but it would produce worse results. A generalist model analyzing 30 sources for everything simultaneously will extract fewer metrics than a model focused solely on quantitative data, produce shallower case studies than one instructed to find only named-company deployments, and generate vaguer risk assessments than one working from a hardcoded vertical-specific regulatory framework.
 
-This chapter covers how each of the four analysis agents is implemented, why they run in a fan-out pattern, and how the structured output parsing pattern makes LLM outputs reliable enough to feed directly into a report template.
+Four specialized agents each own one extraction task:
+
+| Agent | Output | Key constraint |
+|---|---|---|
+| `quant_analyst` | Quantitative metrics | Extract only explicit numbers — never estimate |
+| `case_study_extractor` | Company deployments | Named companies only, source URL required |
+| `risk_analyst` | Regulatory & ethics flags | Must cite a specific framework from the vertical's list |
+| `trend_synthesizer` | Week-over-week deltas | Depends on the other three outputs; runs last |
+
+The fan-out architecture also creates a dependency exception that's worth understanding before reading the code: three agents are stateless relative to each other (quant, case study, risk), but the trend synthesizer has a real dependency on their outputs — it needs current metrics and case studies to compute deltas. This is the reason for the `intermediate_state` pattern you'll see in `analysis_fan_out`.
+
+The other cross-cutting pattern in this chapter — structured output parsing — is the most directly transferable to any multi-agent system you build. Every analysis agent returns JSON that maps directly onto Pydantic models, using zero temperature, OpenAI's JSON mode, and a markdown fallback to make that reliability production-grade.
+
+This chapter covers the implementation of each agent, the `intermediate_state` dependency pattern, and the structured output approach in enough depth to adapt it for your own extraction tasks.
 
 ---
 
@@ -355,6 +368,8 @@ The system prompt enforces epistemic honesty: "If insufficient data exists for a
 ---
 
 ## Structured Output Parsing: Prompting LLMs to Return JSON Matching Pydantic Schemas
+
+> **Why this section matters most:** Every pattern in the four agents above depends on one foundation — getting reliable JSON out of an LLM call. This is the section to internalize if you're adapting these patterns for your own system.
 
 The most important cross-cutting pattern in the analysis tier is structured output parsing. Every analysis agent uses `complete_json()`:
 

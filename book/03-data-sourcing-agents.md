@@ -1,6 +1,16 @@
 # Chapter 3: Building Data Sourcing Agents
 
-The quality of every downstream analysis is bounded by what the Source Scout collects. This chapter covers how the Source Scout agent is designed, why it uses three distinct collection strategies, and how each primitive — web fetch, structured API, YAML registry — is implemented.
+Most systems get data sourcing wrong in one of two ways. The first failure mode is **too narrow**: a pipeline that only monitors RSS feeds or a single news API. It's easy to build and covers 60% of the information landscape, but it misses primary sources — SEC filings, academic preprints, regulatory guidance documents — that a human analyst would always include. The second failure mode is **too broad**: scraping everything using a generic search query, accepting any URL that looks relevant. This maximizes recall at the cost of credibility. When a fact-checker downstream sees a metric attributed to "an article on Medium," it has no way to assess whether it's real.
+
+The Source Scout uses a three-strategy design that threads the needle:
+
+1. **YAML registry** — A human-curated whitelist of pre-approved, credibility-scored sources per vertical. Authoritative by construction.
+2. **Structured API clients** — Direct integrations with SEC EDGAR, PubMed, arXiv, and NewsAPI. Machine-readable, rate-limit-compliant, structured data.
+3. **LLM scoring** — Every collected source is scored for domain relevance by a fast model before advancing to validation. High-credibility sources from the registry bypass this gate; everything else must earn its way through.
+
+The architectural payoff is a source set that combines breadth (the registry covers regulatory, academic, and journalism sources) with quality control (LLM scoring and credibility thresholds filter noise before it reaches the expensive analysis tier).
+
+This chapter covers how each strategy is implemented, why the credibility bypass exists, and how the rate limiter protects your relationship with data providers at scale.
 
 ---
 
@@ -49,7 +59,9 @@ The `or` condition in the relevance filter is a deliberate safety net: a source 
 
 ---
 
-## YAML Source Registries: Curated Whitelists Per Vertical
+## YAML Source Registries: Editorial Judgment Encoded Once, Propagated Automatically
+
+The most important architectural decision in the Source Scout is deceptively simple: human-assigned credibility scores live in YAML, not in prompts. This matters because credibility judgments are stable facts — SEC EDGAR is authoritative, a random business blog is not — and encoding them once in a file means they propagate consistently through every pipeline run without relying on an LLM to rediscover them each time.
 
 The source registry is a YAML file defining pre-approved, human-curated sources for each vertical. Think of it as a trusted supplier list: sources that have been manually vetted for authority, accuracy, and domain relevance. The finance registry (`src/config/source_registries/finance.yaml`):
 
